@@ -1,0 +1,257 @@
+{
+  "cabang": {
+    "Jakarta": {
+      "alamat": "Jl. Sudirman No. 10",
+      "telp": "021-5550101"
+    },
+    "Bandung": {
+      "alamat": "Jl. Asia Afrika No. 25",
+      "telp": "022-5550202"
+    },
+    "Surabaya": {
+      "alamat": "Jl. Basuki Rahmat No. 7",
+      "telp": "031-5550303"
+    }
+  },
+  "produk": [
+    {
+      "id": "M01",
+      "nama": "Horch Sedan S1",
+      "jenis": "mobil",
+      "harga": 450000000,
+      "stok": {
+        "Jakarta": 3,
+        "Bandung": 2,
+        "Surabaya": 1
+      }
+    },
+    {
+      "id": "M02",
+      "nama": "Horch SUV X5",
+      "jenis": "mobil",
+      "harga": 650000000,
+      "stok": {
+        "Jakarta": 2,
+        "Bandung": 0,
+        "Surabaya": 3
+      }
+    },
+    {
+      "id": "M03",
+      "nama": "Horch City C2",
+      "jenis": "mobil",
+      "harga": 280000000,
+      "stok": {
+        "Jakarta": 5,
+        "Bandung": 4,
+        "Surabaya": 2
+      }
+    },
+    {
+      "id": "M04",
+      "nama": "Horch EV E7",
+      "jenis": "mobil",
+      "harga": 900000000,
+      "stok": {
+        "Jakarta": 1,
+        "Bandung": 1,
+        "Surabaya": 0
+      }
+    },
+    {
+      "id": "S01",
+      "nama": "Kampas Rem Horch",
+      "jenis": "sparepart",
+      "harga": 850000,
+      "stok": {
+        "Jakarta": 40,
+        "Bandung": 12,
+        "Surabaya": 25
+      }
+    },
+    {
+      "id": "S02",
+      "nama": "Filter Oli Horch",
+      "jenis": "sparepart",
+      "harga": 150000,
+      "stok": {
+        "Jakarta": 60,
+        "Bandung": 8,
+        "Surabaya": 30
+      }
+    }
+  ],
+  "karyawan": {
+    "K01": {
+      "nama": "Andi",
+      "cabang": "Jakarta",
+      "jabatan": "Manager",
+      "jam_kerja": 45,
+      "status_gaji": "dibayar"
+    },
+    "K02": {
+      "nama": "Budi",
+      "cabang": "Jakarta",
+      "jabatan": "Sales",
+      "jam_kerja": 52,
+      "status_gaji": "belum dibayar"
+    },
+    "K03": {
+      "nama": "Gita",
+      "cabang": "Jakarta",
+      "jabatan": "Sales",
+      "jam_kerja": 38,
+      "status_gaji": "dibayar"
+    },
+    "K04": {
+      "nama": "Citra",
+      "cabang": "Bandung",
+      "jabatan": "Manager",
+      "jam_kerja": 40,
+      "status_gaji": "dibayar"
+    },
+    "K05": {
+      "nama": "Dewi",
+      "cabang": "Bandung",
+      "jabatan": "Sales",
+      "jam_kerja": 48,
+      "status_gaji": "belum dibayar"
+    },
+    "K06": {
+      "nama": "Eko",
+      "cabang": "Surabaya",
+      "jabatan": "Manager",
+      "jam_kerja": 42,
+      "status_gaji": "dibayar"
+    },
+    "K07": {
+      "nama": "Fajar",
+      "cabang": "Surabaya",
+      "jabatan": "Sales",
+      "jam_kerja": 50,
+      "status_gaji": "dibayar"
+    }
+  },
+  "supplier": [
+    {
+      "nama": "PT Horch Motor Indonesia",
+      "barang": "Unit mobil Horch",
+      "harga_beli": 380000000,
+      "status_bayar": "lunas"
+    },
+    {
+      "nama": "PT Autoparts Nusantara",
+      "barang": "Kampas Rem Horch",
+      "harga_beli": 600000,
+      "status_bayar": "belum lunas"
+    },
+    {
+      "nama": "CV Sinar Rem",
+      "barang": "Kampas Rem Horch",
+      "harga_beli": 550000,
+      "status_bayar": "lunas"
+    },
+    {
+      "nama": "PT Oli Jaya",
+      "barang": "Filter Oli Horch",
+      "harga_beli": 90000,
+      "status_bayar": "belum lunas"
+    },
+    {
+      "nama": "CV Filter Prima",
+      "barang": "Filter Oli Horch",
+      "harga_beli": 85000,
+      "status_bayar": "lunas"
+    }
+  ],
+  "penjualan": [
+    {
+      "id": "T001",
+      "tanggal": "2026-12-01",
+      "nama": "Rina",
+      "no_telp": "081234567890",
+      "produk_id": "M03",
+      "karyawan_id": "K02",
+      "cabang": "Jakarta",
+      "jumlah": 1,
+      "total": 280000000
+    },
+    {
+      "id": "T002",
+      "tanggal": "2026-12-01",
+      "nama": "Tono",
+      "no_telp": "081298765432",
+      "produk_id": "S01",
+      "karyawan_id": "K05",
+      "cabang": "Bandung",
+      "jumlah": 4,
+      "total": 3400000
+    },
+    {
+      "id": "T003",
+      "tanggal": "2026-12-02",
+      "nama": "Sari",
+      "no_telp": "085611112222",
+      "produk_id": "M01",
+      "karyawan_id": "K07",
+      "cabang": "Surabaya",
+      "jumlah": 1,
+      "total": 450000000
+    },
+    {
+      "id": "T004",
+      "tanggal": "2026-12-03",
+      "nama": "Joko",
+      "no_telp": "087733334444",
+      "produk_id": "M02",
+      "karyawan_id": "K03",
+      "cabang": "Jakarta",
+      "jumlah": 1,
+      "total": 650000000
+    },
+    {
+      "id": "T005",
+      "tanggal": "2026-12-03",
+      "nama": "Lia",
+      "no_telp": "081355556666",
+      "produk_id": "M03",
+      "karyawan_id": "K05",
+      "cabang": "Bandung",
+      "jumlah": 1,
+      "total": 280000000
+    },
+    {
+      "id": "T006",
+      "tanggal": "2026-12-04",
+      "nama": "Bayu",
+      "no_telp": "082177778888",
+      "produk_id": "S02",
+      "karyawan_id": "K02",
+      "cabang": "Jakarta",
+      "jumlah": 10,
+      "total": 1500000
+    },
+    {
+      "id": "T007",
+      "tanggal": "2026-12-05",
+      "nama": "Maya",
+      "no_telp": "081899990000",
+      "produk_id": "M04",
+      "karyawan_id": "K07",
+      "cabang": "Surabaya",
+      "jumlah": 1,
+      "total": 900000000
+    },
+    {
+      "id": "T008",
+      "tanggal": "2026-12-05",
+      "nama": "Dani",
+      "no_telp": "081212123434",
+      "produk_id": "M01",
+      "karyawan_id": "K02",
+      "cabang": "Jakarta",
+      "jumlah": 1,
+      "total": 450000000
+    }
+  ]
+}
