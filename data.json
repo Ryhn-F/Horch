@@ -31,7 +31,7 @@
       "jenis": "mobil",
       "harga": 650000000,
       "stok": {
-        "Jakarta": 2,
+        "Jakarta": 1,
         "Bandung": 0,
         "Surabaya": 3
       }
@@ -252,6 +252,17 @@
       "cabang": "Jakarta",
       "jumlah": 1,
       "total": 450000000
+    },
+    {
+      "id": "T009",
+      "tanggal": "2026-12-13",
+      "nama": "Rayhan",
+      "no_telp": "08761258692",
+      "produk_id": "M02",
+      "karyawan_id": "K02",
+      "cabang": "Jakarta",
+      "jumlah": 1,
+      "total": 650000000
     }
   ]
 }

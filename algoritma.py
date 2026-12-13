@@ -4,7 +4,10 @@ from data import karyawan, penjualan, produk, rp
 
 
 def total_penjualan_harian(tanggal, data=penjualan):
-    """Algoritma 1: jumlahkan total semua transaksi pada satu tanggal."""
+    """jumlahkan total semua transaksi pada satu tanggal .
+
+    Dipakai di header aplikasi ("Penjualan hari ini") dan laporan Finance.
+    """
     total = 0
     for t in data:
         if t["tanggal"] == tanggal:
@@ -13,7 +16,10 @@ def total_penjualan_harian(tanggal, data=penjualan):
 
 
 def stok_minimum(batas_mobil=1, batas_sparepart=10, data=produk):
-    """Algoritma 2: cari produk per cabang yang stoknya <= batas -> perlu restock ke supplier."""
+    """cari produk per cabang yang stoknya <= batas -> perlu restock.
+
+    Dipakai di header aplikasi ("Perlu restock") dan laporan Production.
+    """
     perlu_restock = []
     for p in data:
         batas = batas_mobil if p["jenis"] == "mobil" else batas_sparepart
@@ -31,7 +37,10 @@ def stok_minimum(batas_mobil=1, batas_sparepart=10, data=produk):
 
 
 def hitung_komisi(karyawan_id, persen=0.01, data=penjualan):
-    """Algoritma 3: komisi sales = persen x total penjualan yang dia layani."""
+    """komisi sales = persen x total penjualan yang dia layani.
+
+    Dipakai di Sales.hitung_gaji() (oop.py): gaji = gaji pokok + komisi.
+    """
     total = 0
     for t in data:
         if t["karyawan_id"] == karyawan_id:
@@ -62,3 +71,12 @@ if __name__ == "__main__":
     assert total_penjualan_harian("2026-12-05", contoh) == 150
     assert total_penjualan_harian("1999-01-01", contoh) == 0
     assert hitung_komisi("K07", 0.5, contoh) == 55
+    stok = [
+        {"nama": "A", "jenis": "mobil", "stok": {"Jakarta": 1, "Bandung": 2}},
+        {"nama": "B", "jenis": "sparepart", "stok": {"Jakarta": 10, "Bandung": 11}},
+    ]
+    assert [(r["produk"], r["cabang"]) for r in stok_minimum(data=stok)] == [
+        ("A", "Jakarta"),
+        ("B", "Jakarta"),
+    ]
+    print("\nSelf-check algoritma.py: OK")
