@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Horch Dealer</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>HORCH</h1>
+    <p>Dealer Mobil &amp; Spare Part</p>
+  </header>
+
+  <main>
+    <section>
+      <h2>Produk &amp; Stok per Cabang</h2>
+      <div id="produk"></div>
+    </section>
+
+    <section>
+      <h2>Cabang</h2>
+      <div id="cabang" class="cards"></div>
+    </section>
+
+    <section>
+      <h2>Beli</h2>
+      <form id="form-beli">
+        <label>Nama <input name="nama" required></label>
+        <label>No. Telp <input name="no_telp" required inputmode="numeric" pattern="[0-9]{10,13}" title="10-13 digit angka"></label>
+        <label>Cabang <select name="cabang" id="pilih-cabang" required></select></label>
+        <label>Produk <select name="produk_id" id="pilih-produk" required></select></label>
+        <label>Jumlah <input name="jumlah" type="number" min="1" value="1" required></label>
+        <label>Karyawan <select name="karyawan_id" id="pilih-karyawan" required></select></label>
+        <button type="submit">Beli</button>
+      </form>
+      <p id="pesan" role="status"></p>
+    </section>
+
+    <section>
+      <h2>Sorting</h2>
+      <label>Pilih data
+        <select id="pilih-sort">
+          <option value="cabang">a) Penjualan per cabang (sorted)</option>
+          <option value="harian">b) Penjualan harian (insertion sort)</option>
+          <option value="supplier">c) Supplier termurah (selection sort)</option>
+          <option value="karyawan">d) Karyawan jam kerja (bubble sort)</option>
+          <option value="inventory">e) Inventory semua cabang (merge sort)</option>
+        </select>
+      </label>
+      <div id="hasil-sort"></div>
+    </section>
+
+    <section>
+      <h2>Laporan</h2>
+      <div class="tombol">
+        <button data-dept="finance">Finance</button>
+        <button data-dept="hrm">HRM</button>
+        <button data-dept="production">Production</button>
+      </div>
+      <h3 id="judul-laporan"></h3>
+      <ul id="ringkasan-laporan"></ul>
+      <div id="hasil-laporan"></div>
+    </section>
+
+    <section>
+      <h2>Riwayat Transaksi</h2>
+      <div id="transaksi"></div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
