@@ -478,3 +478,144 @@ class App(tk.Tk):
         """Filter Ascending/Descending; mengembalikan fungsi yang menjawab 'apakah descending?'."""
         var = self._filter(bar, "Urutan", [TURUN, NAIK] if menurun else [NAIK, TURUN], perintah)
         return lambda: var.get() == TURUN
+
+    def _tab_laporan(self, tab):
+        k = self._kartu(tab, "Laporan", fill="both", expand=True)
+        self.tombol_laporan = self._tombol_pilihan(
+            k,
+            (("finance", "Finance"), ("hrm", "HRM"), ("production", "Production")),
+            self.tampil_laporan,
+        )
+        bar = self._baris_filter(k, "Finance: seluruh cabang = merge sort, satu cabang = insertion sort")
+        self.f_lap_cabang = self._filter(
+            bar, "Cabang", [SEMUA_CABANG, *cabang], lambda: self.tampil_laporan(self.laporan_aktif)
+        )
+        self.lap_menurun = self._urutan(bar, True, lambda: self.tampil_laporan(self.laporan_aktif))
+        self.lbl_laporan = ttk.Label(k, style="Judul.TLabel")
+        self.lbl_laporan.pack(anchor="w")
+        self.lbl_ringkasan = ttk.Label(k, style="Kartu.TLabel", justify="left")
+        self.lbl_ringkasan.pack(anchor="w", pady=(4, 10))
+        self.tbl_laporan = self._tabel(k)
+        self.laporan_aktif = "finance"
+
+    def tampil_laporan(self, kode):
+        """Polymorphism: generate_report() yang sama dipanggil, isinya beda per departemen."""
+        self.laporan_aktif = kode
+        self._aktifkan(self.tombol_laporan, kode)
+        cabang_dipilih = atau_none(self.f_lap_cabang.get(), SEMUA_CABANG)
+        lap = oop.laporan[kode].generate_report(cabang_dipilih, self.lap_menurun())
+        self.lbl_laporan.config(text=lap["judul"])
+        self.lbl_ringkasan.config(text="\n".join("•  " + r for r in lap["ringkasan"]))
+        isi_tabel(self.tbl_laporan, lap["baris"])
+
+    def _tab_inventory(self, tab):
+        k = self._kartu(tab, "Inventory Semua Cabang", fill="both", expand=True)
+        bar = self._baris_filter(k, "Merge sort berdasarkan stok")
+        self.f_inv_cabang = self._filter(bar, "Cabang", [SEMUA_CABANG, *cabang], self.tampil_inventory)
+        self.f_inv_jenis = self._filter(bar, "Jenis", [SEMUA_JENIS, "mobil", "sparepart"], self.tampil_inventory)
+        self.inv_menurun = self._urutan(bar, False, self.tampil_inventory)
+        self.tbl_inventory = self._tabel(k)
+
+    def tampil_inventory(self):
+        rows = sorting.inventory_semua_cabang(
+            atau_none(self.f_inv_cabang.get(), SEMUA_CABANG),
+            atau_none(self.f_inv_jenis.get(), SEMUA_JENIS),
+            self.inv_menurun(),
+        )
+        isi_tabel(self.tbl_inventory, rows, tandai=lambda r: r["stok"] == 0)
+
+    def _tab_karyawan(self, tab):
+        k = self._kartu(tab, "Karyawan & Gaji", fill="both", expand=True)
+        bar = self._baris_filter(k, "Bubble sort berdasarkan jam kerja")
+        self.f_jam = self._filter(bar, "Jam kerja", list(JAM_KERJA), self.tampil_karyawan)
+        self.kar_menurun = self._urutan(bar, True, self.tampil_karyawan)
+        self.lbl_gaji = ttk.Label(k, style="Kartu.TLabel")
+        self.lbl_gaji.pack(anchor="w", pady=(0, 8))
+        self.tbl_karyawan = self._tabel(k)
+
+    def tampil_karyawan(self):
+        isi_tabel(
+            self.tbl_karyawan,
+            data_karyawan(self.f_jam.get(), self.kar_menurun()),
+            tandai=lambda r: r["status_gaji"] == "belum dibayar",
+        )
+        belum = karyawan_belum_dibayar()
+        self.lbl_gaji.config(
+            text=f"Gaji belum dibayar: {', '.join(k['nama'] for k in belum) or '-'}"
+        )
+
+    def _tab_supplier(self, tab):
+        k = self._kartu(tab, "Status Pembayaran Supplier", fill="both", expand=True)
+        barang = list(dict.fromkeys(s["barang"] for s in supplier))  # unik, urutan tetap
+        bar = self._baris_filter(k, "Selection sort berdasarkan harga beli")
+        self.f_barang = self._filter(bar, "Barang", [SEMUA_BARANG, *barang], self.tampil_supplier)
+        self.sup_menurun = self._urutan(bar, False, self.tampil_supplier)
+        self.lbl_supplier = ttk.Label(k, style="Kartu.TLabel")
+        self.lbl_supplier.pack(anchor="w", pady=(0, 8))
+        self.tbl_supplier = self._tabel(k)
+
+    def tampil_supplier(self):
+        rows = sorting.supplier_termurah(atau_none(self.f_barang.get(), SEMUA_BARANG), self.sup_menurun())
+        isi_tabel(self.tbl_supplier, rows, tandai=lambda r: r["status_bayar"] != "lunas")
+        belum_lunas = [r["nama"] for r in cek_supplier() if r["status_bayar"] != "lunas"]
+        self.lbl_supplier.config(text=f"Belum lunas: {', '.join(belum_lunas) or '-'}")
+
+    def _tab_cabang(self, tab):
+        k = self._kartu(tab, "Cabang", fill="both", expand=True)
+        isi_tabel(self._tabel(k), baris_cabang())
+
+    def _tab_riwayat(self, tab):
+        k = self._kartu(
+            tab, "Riwayat Transaksi (terbaru di atas)", fill="both", expand=True
+        )
+        self.tbl_riwayat = self._tabel(k)
+
+    def segarkan(self):
+        """Muat ulang semua tabel setelah ada transaksi."""
+        isi_tabel(
+            self.tbl_produk,
+            baris_produk(),
+            tandai=lambda r: any(r[c] == 0 for c in cabang),
+        )
+        self.tampil_karyawan()
+        self.tampil_supplier()
+        self.tampil_inventory()
+        isi_tabel(self.tbl_riwayat, penjualan[::-1])
+        self.tampil_laporan(self.laporan_aktif)
+        hari_ini = algo.total_penjualan_harian(date.today().isoformat())
+        self.lbl_ringkas.config(
+            text=f"Penjualan hari ini  {rp(hari_ini)}\n"
+            f"Perlu restock  {len(algo.stok_minimum())} item"
+        )
+
+
+def cek():
+    assert len(baris_produk()) == len(oop.produk)
+    assert len(baris_cabang()) == len(cabang)
+    jam = [k["jam_kerja"] for k in data_karyawan("Semua jam kerja", menurun=False)]
+    assert jam == sorted(jam)
+    jam = [k["jam_kerja"] for k in data_karyawan("40–49 jam")]
+    assert jam == sorted(jam, reverse=True) and all(40 <= j <= 49 for j in jam)
+    rows = sorting.supplier_termurah("Kampas Rem Horch")
+    assert [r["harga_beli"] for r in rows] == sorted(r["harga_beli"] for r in rows)
+    assert {r["barang"] for r in rows} == {"Kampas Rem Horch"}
+    rows = sorting.inventory_semua_cabang("Bandung", "mobil")
+    assert [r["stok"] for r in rows] == sorted(r["stok"] for r in rows)
+    assert {(r["cabang"], r["jenis"]) for r in rows} == {("Bandung", "mobil")}
+    harga = [r["harga_beli"] for r in sorting.supplier_termurah(menurun=True)]
+    assert harga == sorted(harga, reverse=True)
+    stok = [r["stok"] for r in sorting.inventory_semua_cabang(menurun=True)]
+    assert stok == sorted(stok, reverse=True)
+    naik = oop.laporan["finance"].generate_report("Jakarta", menurun=False)["baris"]
+    assert [r["total"] for r in naik] == sorted(r["total"] for r in naik)
+    semua = oop.laporan["finance"].generate_report()["baris"]
+    assert [t["total"] for t in semua] == sorted((t["total"] for t in semua), reverse=True)
+    assert all(k["cabang"] == "Jakarta" for k in oop.laporan["hrm"].generate_report("Jakarta")["baris"])
+    assert all(k["status_gaji"] == "belum dibayar" for k in karyawan_belum_dibayar())
+    assert [r["nama"] for r in cek_supplier()] == [s["nama"] for s in supplier]
+    assert ambil_id("M01 – Horch Sedan S1") == "M01" and ambil_id("") == ""
+    print("Self-check main.py: OK")
+
+
+if __name__ == "__main__":
+    App().mainloop()
