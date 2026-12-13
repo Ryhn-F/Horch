@@ -179,3 +179,119 @@ def isi_tabel(tree, rows, tandai=lambda r: False):
         tree.insert(
             "", "end", values=[fmt(k, r[k]) for k in kolom], tags=(tag,) if tag else ()
         )
+
+class App(tk.Tk):
+    def __init__(self):
+        super().__init__()
+        self.title("Horch – Dealer Mobil & Spare Part")
+        self.geometry("1180x760")
+        self.minsize(980, 600)
+        self.configure(bg=BG)
+        self._gaya()
+        self._header()
+
+        tabs = ttk.Notebook(self)
+        tabs.pack(fill="both", expand=True, padx=16, pady=(12, 16))
+        self._tab_beli(self._tab(tabs, "Beli"))
+        self._tab_laporan(self._tab(tabs, "Laporan"))
+        self._tab_inventory(self._tab(tabs, "Inventory"))
+        self._tab_karyawan(self._tab(tabs, "Karyawan"))
+        self._tab_supplier(self._tab(tabs, "Supplier"))
+        self._tab_cabang(self._tab(tabs, "Cabang"))
+        self._tab_riwayat(self._tab(tabs, "Riwayat Transaksi"))
+        self.segarkan()
+
+    # ----- tampilan umum -----
+    def _gaya(self):
+        s = ttk.Style(self)
+        s.theme_use("clam")
+        s.configure(".", font=(FONT, 10), background=BG, foreground="#1d1d1f")
+        s.configure("Tab.TFrame", background=BG)
+        s.configure("Kartu.TFrame", background="white")
+        s.configure("Kartu.TLabel", background="white")
+        s.configure("Pelan.TLabel", background="white", foreground="#666")
+        s.configure(
+            "Judul.TLabel", background="white", foreground=NAVY, font=(FONT, 13, "bold")
+        )
+        s.configure(
+            "Total.TLabel", background="white", foreground=NAVY, font=(FONT, 14, "bold")
+        )
+        s.configure("TNotebook", background=BG, borderwidth=0)
+        s.configure(
+            "TNotebook.Tab",
+            background="#e4e4e0",
+            foreground=NAVY,
+            padding=(16, 8),
+            font=(FONT, 10, "bold"),
+        )
+        s.map(
+            "TNotebook.Tab",
+            background=[("selected", "white")],
+            foreground=[("selected", NAVY)],
+        )
+        s.configure(
+            "Treeview",
+            rowheight=30,
+            background="white",
+            fieldbackground="white",
+            bordercolor=GARIS,
+        )
+        s.configure(
+            "Treeview.Heading",
+            background=NAVY,
+            foreground="white",
+            font=(FONT, 10, "bold"),
+            relief="flat",
+            padding=(8, 6),
+        )
+        s.map("Treeview.Heading", background=[("active", NAVY_2)])
+        s.map(
+            "Treeview",
+            background=[("selected", ORANGE)],
+            foreground=[("selected", NAVY)],
+        )
+        s.configure(
+            "Aksen.TButton",
+            background=ORANGE,
+            foreground=NAVY,
+            font=(FONT, 10, "bold"),
+            padding=(16, 9),
+            borderwidth=0,
+        )
+        s.map("Aksen.TButton", background=[("active", ORANGE_2), ("pressed", ORANGE_2)])
+        s.configure(
+            "Pilih.TButton",
+            background="#e4e4e0",
+            foreground=NAVY,
+            font=(FONT, 10, "bold"),
+            padding=(14, 7),
+            borderwidth=0,
+        )
+        s.map("Pilih.TButton", background=[("active", "#d6d6d0")])
+        s.configure("TEntry", padding=6)
+        s.configure("TSpinbox", padding=6)
+        s.configure("TCombobox", padding=5)
+        s.map(
+            "TCombobox",
+            fieldbackground=[("readonly", "white")],
+            selectbackground=[("readonly", "white")],
+            selectforeground=[("readonly", "#1d1d1f")],
+        )
+
+    def _header(self):
+        bar = tk.Frame(self, bg=NAVY, padx=24, pady=14)
+        bar.pack(fill="x")
+        tk.Label(
+            bar, text="H O R C H", bg=NAVY, fg="white", font=(FONT, 20, "bold")
+        ).pack(side="left")
+        tk.Label(
+            bar,
+            text="   Dealer Mobil & Spare Part",
+            bg=NAVY,
+            fg=ORANGE,
+            font=(FONT, 11),
+        ).pack(side="left", pady=(8, 0))
+        self.lbl_ringkas = tk.Label(
+            bar, bg=NAVY, fg="white", font=(FONT, 10), justify="right"
+        )
+        self.lbl_ringkas.pack(side="right")
