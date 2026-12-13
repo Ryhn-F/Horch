@@ -1,0 +1,181 @@
+"""Aplikasi utama dealer Horch (user input & loop).
+
+    python main.py        -> aplikasi tkinter
+
+Semua logika diambil dari algoritma.py dan oop.py. File ini hanya mengurus input dan tampilan.
+"""
+
+import sys
+import tkinter as tk
+from datetime import date
+from tkinter import messagebox, ttk
+
+import algoritma as algo
+import oop
+import sorting
+from data import cabang, penjualan, rp, supplier
+
+# Pilihan pertama tiap filter berarti "tanpa filter"
+SEMUA_CABANG, SEMUA_BARANG, SEMUA_JENIS = "Seluruh cabang", "Semua barang", "Semua jenis"
+JAM_KERJA = {  # label -> (min_jam, max_jam)
+    "Semua jam kerja": (0, None),
+    "50 jam ke atas (lembur)": (50, None),
+    "40–49 jam": (40, 49),
+    "Di bawah 40 jam": (0, 39),
+}
+
+
+NAIK, TURUN = "Ascending (kecil → besar)", "Descending (besar → kecil)"
+
+
+def atau_none(nilai, semua):
+    return None if nilai == semua else nilai
+
+
+def data_karyawan(rentang, menurun=True):
+    """Karyawan dalam rentang jam kerja, diurutkan dengan bubble sort (sorting.py)."""
+    min_jam, max_jam = JAM_KERJA[rentang]
+    rows = sorting.karyawan_jam_kerja(min_jam, max_jam, menurun)
+    return [oop.karyawan[r["id"]].to_dict() for r in rows]
+
+
+KOLOM_UANG = ("harga", "harga_beli", "total", "gaji")
+KOLOM_LEBAR = ("nama", "produk", "alamat", "barang")
+
+
+def fmt(kolom, nilai):
+    return rp(nilai) if kolom in KOLOM_UANG else str(nilai)
+
+
+def ambil_id(pilihan):
+    """'M01 – Horch Sedan S1' -> 'M01'"""
+    return pilihan.split(" – ")[0]
+
+
+# ---------- data untuk ditampilkan (dipakai GUI dan CLI) ----------
+def baris_produk():
+    """Loop list: setiap produk beserta stok per cabang."""
+    rows = []
+    for p in oop.produk.values():
+        rows.append(
+            {
+                "id": p.id,
+                "nama": p.nama,
+                "jenis": type(p).__name__,
+                "harga": p.harga,
+                **p.stok,
+            }
+        )
+    return rows
+
+
+def baris_cabang():
+    """Loop dictionary: semua cabang."""
+    rows = []
+    for nama, info in cabang.items():
+        rows.append({"cabang": nama, "alamat": info["alamat"], "telp": info["telp"]})
+    return rows
+
+
+def cek_supplier():
+    """Loop list: status pembayaran tiap supplier."""
+    rows = []
+    for s in supplier:
+        rows.append(
+            {
+                "nama": s["nama"],
+                "barang": s["barang"],
+                "harga_beli": s["harga_beli"],
+                "status_bayar": s["status_bayar"],
+            }
+        )
+    return rows
+
+
+def karyawan_belum_dibayar():
+    """Loop dictionary: karyawan yang gajinya belum dibayar."""
+    hasil = []
+    for kid, k in oop.karyawan.items():
+        if k.status_gaji == "belum dibayar":
+            hasil.append(k.to_dict())
+    return hasil
+
+# ---------- versi terminal ----------
+def cetak(rows):
+    if not rows:
+        print("(tidak ada data)")
+        return
+    kolom = list(rows[0])
+    teks = [[fmt(k, r[k]) for k in kolom] for r in rows]
+    lebar = [max(len(k), *(len(t[i]) for t in teks)) for i, k in enumerate(kolom)]
+    print("\n" + "  ".join(k.upper().ljust(w) for k, w in zip(kolom, lebar)))
+    for t in teks:
+        print("  ".join(v.ljust(w) for v, w in zip(t, lebar)))
+
+
+def cli_beli():
+    nama = input("\nNama pembeli: ").strip()
+    while not nama:
+        nama = input("Nama tidak boleh kosong: ").strip()
+
+    no_telp = input("No. telp: ").strip()
+    while not (no_telp.isdigit() and 10 <= len(no_telp) <= 13):
+        no_telp = input("No. telp harus 10-13 digit angka: ").strip()
+
+    cetak(baris_cabang())
+    nama_cabang = input("Cabang: ").strip().title()
+    if nama_cabang not in cabang:
+        print("Cabang tidak ditemukan.")
+        return
+
+    cetak(baris_produk())
+    p = oop.produk.get(input("ID produk: ").strip().upper())
+    if p is None:
+        print("Produk tidak ditemukan.")
+        return
+    if not p.check_availability(nama_cabang):
+        print(f"Stok {p.nama} di {nama_cabang} tidak tersedia.")
+        return
+
+    cetak([k.to_dict() for k in oop.karyawan.values() if k.cabang == nama_cabang])
+    karyawan_id = input("ID karyawan yang melayani: ").strip().upper()
+    try:
+        trx = oop.beli(nama, no_telp, p.id, karyawan_id, nama_cabang)
+    except ValueError as e:
+        print("Transaksi gagal:", e)
+        return
+    print(
+        f"\nTransaksi {trx.get_id()} berhasil: {nama} membeli {p.nama} seharga {rp(trx.get_total())}."
+    )
+
+
+# ---------- versi tkinter ----------
+NAVY, NAVY_2, ORANGE, ORANGE_2 = "#14213d", "#22335c", "#fca311", "#e08e00"
+BG, GARIS, MERAH, MERAH_BG = "#f4f4f2", "#e5e5e5", "#b3261e", "#fdecea"
+FONT = "Segoe UI"
+
+
+def isi_tabel(tree, rows, tandai=lambda r: False):
+    """Isi Treeview dari list of dict. Baris yang memenuhi `tandai` diberi warna merah."""
+    tree.delete(*tree.get_children())
+    kolom = list(rows[0]) if rows else []
+    tree["columns"] = kolom
+    for k in kolom:
+        angka = isinstance(rows[0][k], (int, float))
+        judul = k.upper() if len(k) <= 2 else k.replace("_", " ").title()
+        tree.heading(k, text=judul, anchor="e" if angka else "w")
+        lebar = (
+            60
+            if len(k) <= 2
+            else 170
+            if k in KOLOM_LEBAR
+            else 140
+            if k in KOLOM_UANG
+            else 90
+        )
+        tree.column(k, anchor="e" if angka else "w", width=lebar, minwidth=60)
+    for i, r in enumerate(rows):
+        tag = "tandai" if tandai(r) else ("ganjil" if i % 2 else "")
+        tree.insert(
+            "", "end", values=[fmt(k, r[k]) for k in kolom], tags=(tag,) if tag else ()
+        )
