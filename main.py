@@ -296,7 +296,7 @@ class App(tk.Tk):
         )
         self.lbl_ringkas.pack(side="right")
 
-        def _tab(self, tabs, judul):
+    def _tab(self, tabs, judul):
         f = ttk.Frame(tabs, style="Tab.TFrame", padding=12)
         tabs.add(f, text=judul)
         return f
