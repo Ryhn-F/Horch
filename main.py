@@ -397,3 +397,84 @@ class App(tk.Tk):
             if k.cabang == nama
         ]
         self.v["karyawan"].set("")
+
+    def _jumlah(self):
+        try:
+            return int(self.v["jumlah"].get())
+        except ValueError:
+            return 0  # ditolak oop.beli() dengan pesan "Jumlah minimal 1"
+
+    def _hitung_total(self):
+        p = oop.produk.get(ambil_id(self.v["produk"].get()))
+        jumlah = self._jumlah()
+        self.lbl_total.config(
+            text=f"Total  {rp(p.harga * jumlah)}" if p and jumlah > 0 else "Total  -"
+        )
+
+    def beli(self):
+        try:
+            trx = oop.beli(
+                self.v["nama"].get(),
+                self.v["no_telp"].get().strip(),
+                ambil_id(self.v["produk"].get()),
+                ambil_id(self.v["karyawan"].get()),
+                self.v["cabang"].get(),
+                self._jumlah(),
+            )
+        except ValueError as e:
+            messagebox.showerror("Transaksi gagal", str(e), parent=self)
+            return
+        messagebox.showinfo(
+            "Transaksi berhasil",
+            f"{trx.get_id()} atas nama {trx.get_nama()}\nTotal: {rp(trx.get_total())}",
+            parent=self,
+        )
+        for k in ("nama", "no_telp"):
+            self.v[k].set("")
+        self.v["jumlah"].set("1")
+        self.segarkan()
+
+    # ----- tab lain -----
+    def _tombol_pilihan(self, parent, pilihan, perintah):
+        """Deretan tombol; yang sedang aktif diberi warna lewat _aktifkan()."""
+        bar = ttk.Frame(parent, style="Kartu.TFrame")
+        bar.pack(anchor="w", pady=(0, 12))
+        tombol = {}
+        for kode, teks in pilihan:
+            b = ttk.Button(
+                bar,
+                text=teks,
+                style="Pilih.TButton",
+                command=lambda kd=kode: perintah(kd),
+            )
+            b.pack(side="left", padx=(0, 8))
+            tombol[kode] = b
+        return tombol
+
+    @staticmethod
+    def _aktifkan(tombol, kode):
+        for kd, b in tombol.items():
+            b.configure(style="Aksen.TButton" if kd == kode else "Pilih.TButton")
+
+    def _baris_filter(self, parent, keterangan):
+        """Baris berisi filter-filter (lihat _filter) dan keterangan algoritma sorting di kanan."""
+        bar = ttk.Frame(parent, style="Kartu.TFrame")
+        bar.pack(fill="x", pady=(0, 10))
+        ttk.Label(bar, text=keterangan, style="Pelan.TLabel").pack(side="right")
+        return bar
+
+    def _filter(self, bar, label, pilihan, perintah):
+        ttk.Label(bar, text=label, style="Kartu.TLabel").pack(side="left", padx=(0, 6))
+        var = tk.StringVar(value=pilihan[0])
+        cb = ttk.Combobox(
+            bar, textvariable=var, values=pilihan, state="readonly",
+            width=max(len(p) for p in pilihan) + 2,
+        )
+        cb.pack(side="left", padx=(0, 18))
+        cb.bind("<<ComboboxSelected>>", lambda e: perintah())
+        return var
+
+    def _urutan(self, bar, menurun, perintah):
+        """Filter Ascending/Descending; mengembalikan fungsi yang menjawab 'apakah descending?'."""
+        var = self._filter(bar, "Urutan", [TURUN, NAIK] if menurun else [NAIK, TURUN], perintah)
+        return lambda: var.get() == TURUN
