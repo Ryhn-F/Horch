@@ -295,3 +295,105 @@ class App(tk.Tk):
             bar, bg=NAVY, fg="white", font=(FONT, 10), justify="right"
         )
         self.lbl_ringkas.pack(side="right")
+
+        def _tab(self, tabs, judul):
+        f = ttk.Frame(tabs, style="Tab.TFrame", padding=12)
+        tabs.add(f, text=judul)
+        return f
+
+    def _kartu(self, parent, judul, **pack):
+        f = ttk.Frame(parent, style="Kartu.TFrame", padding=18)
+        f.pack(**pack)
+        ttk.Label(f, text=judul, style="Judul.TLabel").pack(anchor="w", pady=(0, 10))
+        return f
+
+    def _tabel(self, parent):
+        wadah = ttk.Frame(parent, style="Kartu.TFrame")
+        wadah.pack(fill="both", expand=True)
+        tree = ttk.Treeview(wadah, show="headings", selectmode="browse")
+        sb = ttk.Scrollbar(wadah, orient="vertical", command=tree.yview)
+        tree.configure(yscrollcommand=sb.set)
+        tree.pack(side="left", fill="both", expand=True)
+        sb.pack(side="right", fill="y")
+        tree.tag_configure("ganjil", background="#f7f7f5")
+        tree.tag_configure("tandai", background=MERAH_BG, foreground=MERAH)
+        return tree
+
+    # ----- tab Beli -----
+    def _tab_beli(self, tab):
+        form = self._kartu(tab, "Form Pembelian", side="left", fill="y", padx=(0, 12))
+        self.v = {
+            k: tk.StringVar()
+            for k in ("nama", "no_telp", "cabang", "produk", "karyawan")
+        }
+        self.v["jumlah"] = tk.StringVar(value="1")
+
+        # tombol & total di-pack duluan dari bawah, supaya tidak terpotong di layar kecil
+        ttk.Button(
+            form, text="Beli Sekarang", style="Aksen.TButton", command=self.beli
+        ).pack(side="bottom", fill="x")
+        self.lbl_total = ttk.Label(form, text="Total  -", style="Total.TLabel")
+        self.lbl_total.pack(side="bottom", anchor="w", pady=(4, 10))
+
+        def field(label, widget):
+            ttk.Label(form, text=label, style="Kartu.TLabel").pack(anchor="w")
+            widget.pack(fill="x", pady=(2, 6))
+            return widget
+
+        e_nama = field(
+            "Nama pembeli", ttk.Entry(form, textvariable=self.v["nama"], width=34)
+        )
+        e_telp = field(
+            "No. telp (10–13 digit)", ttk.Entry(form, textvariable=self.v["no_telp"])
+        )
+        cb_cabang = field(
+            "Cabang",
+            ttk.Combobox(
+                form,
+                textvariable=self.v["cabang"],
+                values=list(cabang),
+                state="readonly",
+            ),
+        )
+        field(
+            "Produk",
+            ttk.Combobox(
+                form,
+                textvariable=self.v["produk"],
+                state="readonly",
+                values=[f"{p.id} – {p.nama}" for p in oop.produk.values()],
+            ),
+        )
+        self.cb_karyawan = field(
+            "Karyawan yang melayani",
+            ttk.Combobox(form, textvariable=self.v["karyawan"], state="readonly"),
+        )
+        field(
+            "Jumlah", ttk.Spinbox(form, from_=1, to=99, textvariable=self.v["jumlah"])
+        )
+
+        cb_cabang.bind("<<ComboboxSelected>>", lambda e: self._pilih_cabang())
+        self.v["produk"].trace_add("write", lambda *a: self._hitung_total())
+        self.v["jumlah"].trace_add("write", lambda *a: self._hitung_total())
+        for e in (e_nama, e_telp):
+            e.bind("<Return>", lambda ev: self.beli())
+        e_nama.focus_set()
+
+        kanan = self._kartu(
+            tab, "Produk & Stok per Cabang", side="left", fill="both", expand=True
+        )
+        ttk.Label(
+            kanan,
+            text="Baris merah = stok habis di salah satu cabang",
+            style="Pelan.TLabel",
+        ).pack(anchor="w", pady=(0, 8))
+        self.tbl_produk = self._tabel(kanan)
+
+    def _pilih_cabang(self):
+        nama = self.v["cabang"].get()
+        self.cb_karyawan["values"] = [
+            f"{k.id} – {k.nama} ({k.jabatan()})"
+            for k in oop.karyawan.values()
+            if k.cabang == nama
+        ]
+        self.v["karyawan"].set("")
